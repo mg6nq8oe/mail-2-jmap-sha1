@@ -44,10 +44,13 @@ jobs:
           FETCH_LIMIT: ${{ vars.FETCH_LIMIT || '5' }}
           JMAP_MAILBOX: ${{ vars.JMAP_MAILBOX || 'Inbox' }}
 
-          # Echte Zugangsdaten / Tokens aus Secrets
+          # Quellpostfach (POP3 / IMAP)
           MAIL_HOST: ${{ secrets.MAIL_HOST }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
+
+          # Zielpostfach (JMAP mit Basic Auth)
           JMAP_SESSION_URL: ${{ secrets.JMAP_SESSION_URL }}
-          JMAP_TOKEN: ${{ secrets.JMAP_TOKEN }}
+          JMAP_USER: ${{ secrets.JMAP_USER }}
+          JMAP_PASS: ${{ secrets.JMAP_PASS }}
         run: python main.py
