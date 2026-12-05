@@ -1,0 +1,54 @@
+name: Mail to JMAP Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      mail_proto:
+        description: "Protokoll (pop3 oder imap)"
+        required: true
+        default: "pop3"
+        type: choice
+        options:
+          - pop3
+          - imap
+      dry_run:
+        description: "Nur abholen ohne JMAP-Import"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+jobs:
+  import-mail:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Skript ausführen
+        env:
+          # Steuerung & unkritische Standardwerte (nicht in Secrets)
+          MAIL_PROTO: ${{ inputs.mail_proto }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAIL_PORT: ${{ vars.MAIL_PORT || '1100' }}
+          MAIL_SSL: ${{ vars.MAIL_SSL || 'false' }}
+          MAIL_STARTTLS: ${{ vars.MAIL_STARTTLS || 'true' }}
+          IMAP_MAILBOX: ${{ vars.IMAP_MAILBOX || 'INBOX' }}
+          FETCH_LIMIT: ${{ vars.FETCH_LIMIT || '5' }}
+          JMAP_MAILBOX: ${{ vars.JMAP_MAILBOX || 'Inbox' }}
+
+          # Echte Zugangsdaten / Tokens aus Secrets
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          JMAP_SESSION_URL: ${{ secrets.JMAP_SESSION_URL }}
+          JMAP_TOKEN: ${{ secrets.JMAP_TOKEN }}
+        run: python main.py
+
