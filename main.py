@@ -1,13 +1,14 @@
-import os
-import sys
-import traceback
-import poplib
-import imaplib
+import base64
 import json
-import urllib.request
-import urllib.error
+import os
 import socket
 import ssl
+import sys
+import traceback
+import imaplib
+import poplib
+import urllib.error
+import urllib.request
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -153,9 +154,20 @@ def fetch_imap() -> list[bytes]:
                 pass
 
 
-def http_json(url: str, token: str, method: str = "GET", payload: dict | None = None) -> dict:
+def build_jmap_auth_header(jmap_user: str, jmap_pass: str) -> str:
+    raw = f"{jmap_user}:{jmap_pass}".encode("utf-8")
+    encoded = base64.b64encode(raw).decode("ascii")
+    return f"Basic {encoded}"
+
+
+def http_json(
+    url: str,
+    auth_header: str,
+    method: str = "GET",
+    payload: dict | None = None,
+) -> dict:
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = {"Authorization": auth_header}
     if payload is not None:
         headers["Content-Type"] = "application/json"
 
@@ -180,9 +192,9 @@ def http_json(url: str, token: str, method: str = "GET", payload: dict | None = 
         ) from exc
 
 
-def get_jmap_session(session_url: str, token: str) -> tuple[str, str, str]:
+def get_jmap_session(session_url: str, auth_header: str) -> tuple[str, str, str]:
     print(f"[JMAP] Lade Session von {session_url}...")
-    session = http_json(session_url, token, method="GET")
+    session = http_json(session_url, auth_header, method="GET")
 
     primary_accounts = session.get("primaryAccounts", {})
     account_id = primary_accounts.get("urn:ietf:params:jmap:mail")
@@ -203,10 +215,15 @@ def get_jmap_session(session_url: str, token: str) -> tuple[str, str, str]:
     return account_id, upload_url, api_url
 
 
-def get_target_mailbox_id(api_url: str, token: str, account_id: str, target_name: str) -> str:
+def get_target_mailbox_id(
+    api_url: str,
+    auth_header: str,
+    account_id: str,
+    target_name: str,
+) -> str:
     res = http_json(
         api_url,
-        token,
+        auth_header,
         method="POST",
         payload={
             "using": ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"],
@@ -239,7 +256,7 @@ def upload_and_import_email(
     raw_email: bytes,
     upload_url: str,
     api_url: str,
-    token: str,
+    auth_header: str,
     account_id: str,
     mailbox_id: str,
 ) -> dict:
@@ -248,13 +265,19 @@ def upload_and_import_email(
         data=raw_email,
         method="POST",
         headers={
-            "Authorization": f"Bearer {token}",
+            "Authorization": auth_header,
             "Content-Type": "application/octet-stream",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            upload_info = json.loads(resp.read().decode("utf-8"))
+            raw_upload = resp.read().decode("utf-8", errors="replace")
+            try:
+                upload_info = json.loads(raw_upload)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(
+                    f"[JMAP-Upload-JSON-Fehler] Upload-Antwort ist kein gültiges JSON: {raw_upload[:200]}"
+                ) from exc
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:300]
         raise RuntimeError(
@@ -273,7 +296,7 @@ def upload_and_import_email(
 
     res = http_json(
         api_url,
-        token,
+        auth_header,
         method="POST",
         payload={
             "using": ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"],
@@ -331,15 +354,24 @@ def run() -> int:
         return 0
 
     session_url = require_env("JMAP_SESSION_URL")
-    token = require_env("JMAP_TOKEN")
+    jmap_user = require_env("JMAP_USER")
+    jmap_pass = require_env("JMAP_PASS")
     target_mailbox = (os.getenv("JMAP_MAILBOX", "Inbox") or "Inbox").strip()
 
-    account_id, upload_url, api_url = get_jmap_session(session_url, token)
-    mailbox_id = get_target_mailbox_id(api_url, token, account_id, target_mailbox)
+    auth_header = build_jmap_auth_header(jmap_user, jmap_pass)
+    account_id, upload_url, api_url = get_jmap_session(session_url, auth_header)
+    mailbox_id = get_target_mailbox_id(api_url, auth_header, account_id, target_mailbox)
     print(f"[JMAP] Bereit (accountId={account_id}, mailboxId={mailbox_id})")
 
     for idx, raw_msg in enumerate(messages, start=1):
-        result = upload_and_import_email(raw_msg, upload_url, api_url, token, account_id, mailbox_id)
+        result = upload_and_import_email(
+            raw_msg,
+            upload_url,
+            api_url,
+            auth_header,
+            account_id,
+            mailbox_id,
+        )
         print(f"[JMAP] Nachricht {idx}/{len(messages)} importiert:", json.dumps(result))
 
     return 0
