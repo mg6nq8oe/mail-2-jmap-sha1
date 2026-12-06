@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff8f5">
+  <title>Mail-Quellen Vault — Lockmark Style</title>
+  <style>
+    :root {
+      --bg: #fff8f5;
+      --surface: #fffdfa;
+      --border: #eaded8;
+      --border-strong: #d8c5bc;
+      --text: #2a211e;
+      --muted: #756b68;
+      --accent: #b85d3b;
+      --accent-hover: #9f4c2e;
+      --accent-soft: #fdf0ea;
+      --danger: #a63228;
+      --ok: #256d45;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font: 14px/1.45 var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      padding: 18px 14px 56px;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.ok { color: var(--ok); border-color: #b8dcc7; background: #f2fbf6; }
+    .pill.warn { color: var(--danger); border-color: #ebc2be; background: #fdf3f2; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(42, 33, 30, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 0.7fr 0.8fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    label.field span.lbl {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      font: 13px/1.35 var(--sans);
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+
+    textarea.mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 170px;
+      resize: vertical;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    button {
+      font: 13px/1 var(--sans);
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover { background: #f8efe9; }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #e4bdb9;
+      background: #fffafa;
+    }
+
+    button.danger:hover {
+      background: #fdf0ee;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .source-card {
+      border: 1px solid var(--border);
+      background: #fffdfb;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .source-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .source-title {
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 50;
+      background: #2a211e;
+      color: #fff8f5;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .18s, transform .18s;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">✉</div>
+      <div>
+        <h1>Mail-Quellen Vault</h1>
+        <div class="sub">Lokale A256GCM-Ver-/Entschlüsselung im Lockmark-Format</div>
+      </div>
+    </div>
+    <span id="status-pill" class="pill">Bereit · Lokal</span>
+  </header>
+
+  <!-- 1. Schlüssel & optionales GitHub Gist -->
+  <section class="card">
+    <div class="card-title">
+      <span>1. Schlüssel &amp; Speicherort</span>
+      <button type="button" id="btn-gen-key">Neuen A256-Key erzeugen</button>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span class="lbl">Symmetrischer Schlüssel (Base64url, 32 Byte)</span>
+        <input type="password" id="enc-key" autocomplete="off" placeholder="z. B. 4f8k... (gleicher Key wie CONFIG_KEY)">
+      </label>
+      <div class="row-actions" style="margin-top: 20px;">
+        <button type="button" id="btn-toggle-key">Key anzeigen</button>
+        <button type="button" id="btn-copy-key">Key kopieren</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 10px;">
+      <label class="field">
+        <span class="lbl">Gist-ID (optional)</span>
+        <input type="text" id="gist-id" placeholder="z. B. a1b2c3d4e5f6...">
+      </label>
+      <label class="field">
+        <span class="lbl">Gist-Dateiname</span>
+        <input type="text" id="gist-file" value="mail_sources.enc.json">
+      </label>
+      <label class="field">
+        <span class="lbl">GitHub Token (optional, für Gist)</span>
+        <input type="password" id="gh-token" autocomplete="off" placeholder="ghp_... oder fine-grained PAT">
+      </label>
+    </div>
+
+    <div class="row-actions">
+      <button type="button" id="btn-gist-load">Aus Gist laden</button>
+      <button type="button" id="btn-gist-save">Verschlüsselt ins Gist schreiben</button>
+      <span class="hint" style="margin:0;">Tipp: Token &amp; Gist-ID bleiben nur in dieser Sitzung im Speicher, sofern du sie nicht selbst ablegst.</span>
+    </div>
+  </section>
+
+  <!-- 2. Ciphertext (verschlüsseltes JSON) -->
+  <section class="card">
+    <div class="card-title">
+      <span>2. Verschlüsselter Payload (A256GCM-Envelope)</span>
+      <span class="sub">Format: {"v":1,"alg":"A256GCM","iv":"...","data":"..."}</span>
+    </div>
+    <label class="field">
+      <span class="lbl">Verschlüsselter Inhalt (einfügen oder aus Gist laden)</span>
+      <textarea id="cipher-input" class="mono" placeholder='{"v":1,"alg":"A256GCM","iv":"...","data":"..."}'></textarea>
+    </label>
+    <div class="row-actions">
+      <button type="button" class="primary" id="btn-decrypt">Entschlüsseln &amp; bearbeiten</button>
+      <button type="button" id="btn-init-empty">Neue leere Quellenliste starten</button>
+      <button type="button" id="btn-copy-cipher">Ciphertext kopieren</button>
+    </div>
+  </section>
+
+  <!-- 3. Quellen bearbeiten -->
+  <section class="card" id="editor-section">
+    <div class="card-title">
+      <span>3. Quellen bearbeiten</span>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-form">Formular</button>
+        <button type="button" class="tab-btn" id="tab-json">Roh-JSON</button>
+      </div>
+    </div>
+
+    <div id="view-form">
+      <div class="row-actions" style="margin-top:0; margin-bottom:8px;">
+        <button type="button" class="primary" id="btn-add-source">+ Quelle hinzufügen</button>
+      </div>
+      <div id="sources-list"></div>
+    </div>
+
+    <div id="view-json" style="display:none;">
+      <label class="field">
+        <span class="lbl">Entschlüsseltes JSON (Array von Quellen)</span>
+        <textarea id="plain-json" class="mono"></textarea>
+      </label>
+      <div class="row-actions">
+        <button type="button" id="btn-apply-json">JSON ins Formular übernehmen</button>
+      </div>
+    </div>
+
+    <div class="row-actions" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+      <button type="button" class="primary" id="btn-encrypt">Neu verschlüsseln (A256GCM)</button>
+      <button type="button" id="btn-download-cipher">Verschlüsselte Datei (.json) laden</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const b64u = bytes => {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+};
+
+const unb64u = str => {
+  let s = String(str).trim().replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+
+const randomKeyB64u = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function setPill(text, mode = "") {
+  const p = document.getElementById("status-pill");
+  p.textContent = text;
+  p.className = "pill" + (mode ? " " + mode : "");
+}
+
+async function importAesKey(keyB64uStr) {
+  const raw = unb64u(keyB64uStr);
+  if (raw.length !== 32) {
+    throw new Error("Schlüssel muss genau 32 Bytes (256 Bit, Base64url) lang sein.");
+  }
+  return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function encryptPayload(keyB64uStr, obj) {
+  const key = await importAesKey(keyB64uStr);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainBytes);
+  return JSON.stringify({
+    v: 1,
+    alg: "A256GCM",
+    iv: b64u(iv),
+    data: b64u(cipherBuf)
+  }, null, 2);
+}
+
+async function decryptPayload(keyB64uStr, envelopeText) {
+  const key = await importAesKey(keyB64uStr);
+  const env = typeof envelopeText === "string" ? JSON.parse(envelopeText) : envelopeText;
+  if (!env || env.v !== 1 || env.alg !== "A256GCM" || !env.iv || !env.data) {
+    throw new Error("Ungültiges A256GCM-Format.");
+  }
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: unb64u(env.iv) },
+    key,
+    unb64u(env.data)
+  );
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function makeEmptySource(index = 1) {
+  return {
+    id: `src_${String(index).padStart(2, "0")}`,
+    enabled: true,
+    proto: "pop3",
+    host: "",
+    port: 1100,
+    ssl: false,
+    starttls: true,
+    mailbox: "INBOX",
+    user: "",
+    pass: "",
+    limit: 5,
+    target_mailbox: "Inbox"
+  };
+}
+
+let sources = [];
+let activeTab = "form";
+
+function normalizeSources(data) {
+  const list = Array.isArray(data) ? data : (Array.isArray(data?.sources) ? data.sources : []);
+  return list.map((s, idx) => ({
+    id: String(s.id || `src_${String(idx + 1).padStart(2, "0")}`),
+    enabled: s.enabled !== false,
+    proto: (String(s.proto || "pop3").toLowerCase() === "imap") ? "imap" : "pop3",
+    host: String(s.host || ""),
+    port: Number(s.port) || (String(s.proto).toLowerCase() === "imap" ? 993 : 1100),
+    ssl: Boolean(s.ssl),
+    starttls: s.starttls !== undefined ? Boolean(s.starttls) : true,
+    mailbox: String(s.mailbox || "INBOX"),
+    user: String(s.user || ""),
+    pass: String(s.pass || ""),
+    limit: Number(s.limit) || 5,
+    target_mailbox: String(s.target_mailbox || "Inbox")
+  }));
+}
+
+function renderSourcesForm() {
+  const container = document.getElementById("sources-list");
+  if (!sources.length) {
+    container.innerHTML = '<div class="hint">Noch keine Quellen vorhanden. Klicke auf „+ Quelle hinzufügen“.</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+  sources.forEach((src, i) => {
+    const card = document.createElement("div");
+    card.className = "source-card";
+
+    card.innerHTML = `
+      <div class="source-head">
+        <div class="source-title">#${i + 1} · ${escapeHtml(src.id || "ohne-id")} <span class="sub">(${escapeHtml(src.proto.toUpperCase())})</span></div>
+        <button type="button" class="danger" data-remove="${i}">Entfernen</button>
+      </div>
+      <div class="grid-4">
+        <label class="field">
+          <span class="lbl">ID / Alias</span>
+          <input type="text" data-k="id" data-i="${i}" value="${escapeAttr(src.id)}">
+        </label>
+        <label class="field">
+          <span class="lbl">Protokoll</span>
+          <select data-k="proto" data-i="${i}">
+            <option value="pop3" ${src.proto === "pop3" ? "selected" : ""}>POP3</option>
+            <option value="imap" ${src.proto === "imap" ? "selected" : ""}>IMAP</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="lbl">Port</span>
+          <input type="number" data-k="port" data-i="${i}" value="${escapeAttr(src.port)}">
+        </label>
+        <label class="field">
+          <span class="lbl">Limit</span>
+          <input type="number" data-k="limit" data-i="${i}" value="${escapeAttr(src.limit)}">
+        </label>
+      </div>
+      <div class="grid-3" style="margin-top: 8px;">
+        <label class="field">
+          <span class="lbl">Host</span>
+          <input type="text" data-k="host" data-i="${i}" value="${escapeAttr(src.host)}" placeholder="mail.example.com">
+        </label>
+        <label class="field">
+          <span class="lbl">IMAP-Ordner</span>
+          <input type="text" data-k="mailbox" data-i="${i}" value="${escapeAttr(src.mailbox)}">
+        </label>
+        <label class="field">
+          <span class="lbl">JMAP-Zielordner</span>
+          <input type="text" data-k="target_mailbox" data-i="${i}" value="${escapeAttr(src.target_mailbox)}">
+        </label>
+      </div>
+      <div class="grid-2" style="margin-top: 8px;">
+        <label class="field">
+          <span class="lbl">Benutzername / Postfach (privat)</span>
+          <input type="text" data-k="user" data-i="${i}" value="${escapeAttr(src.user)}" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="lbl">Passwort</span>
+          <input type="password" data-k="pass" data-i="${i}" value="${escapeAttr(src.pass)}" autocomplete="off">
+        </label>
+      </div>
+      <div class="checks" style="margin-top: 8px;">
+        <label><input type="checkbox" data-k="enabled" data-i="${i}" ${src.enabled ? "checked" : ""}> Aktiv</label>
+        <label><input type="checkbox" data-k="ssl" data-i="${i}" ${src.ssl ? "checked" : ""}> SSL/TLS direkt</label>
+        <label><input type="checkbox" data-k="starttls" data-i="${i}" ${src.starttls ? "checked" : ""}> STARTTLS</label>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll("[data-k]").forEach(inp => {
+    const handler = () => {
+      const idx = Number(inp.dataset.i);
+      const key = inp.dataset.k;
+      if (inp.type === "checkbox") {
+        sources[idx][key] = inp.checked;
+      } else if (inp.type === "number") {
+        sources[idx][key] = Number(inp.value) || 0;
+      } else {
+        sources[idx][key] = inp.value;
+      }
+      if (key === "id" || key === "proto") {
+        renderSourcesForm();
+      } else {
+        syncPlainJsonFromState();
+      }
+    };
+    inp.addEventListener("input", handler);
+    inp.addEventListener("change", handler);
+  });
+
+  container.querySelectorAll("[data-remove]").forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.remove);
+      sources.splice(idx, 1);
+      renderSourcesForm();
+      syncPlainJsonFromState();
+    };
+  });
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s);
+}
+
+function syncPlainJsonFromState() {
+  document.getElementById("plain-json").value = JSON.stringify(sources, null, 2);
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById("tab-form").classList.toggle("active", tab === "form");
+  document.getElementById("tab-json").classList.toggle("active", tab === "json");
+  document.getElementById("view-form").style.display = tab === "form" ? "" : "none";
+  document.getElementById("view-json").style.display = tab === "json" ? "" : "none";
+  if (tab === "json") syncPlainJsonFromState();
+}
+
+document.getElementById("tab-form").onclick = () => switchTab("form");
+document.getElementById("tab-json").onclick = () => switchTab("json");
+
+document.getElementById("btn-gen-key").onclick = () => {
+  document.getElementById("enc-key").value = randomKeyB64u();
+  toast("Neuer 256-Bit-Key erzeugt");
+};
+
+document.getElementById("btn-toggle-key").onclick = e => {
+  const inp = document.getElementById("enc-key");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  e.target.textContent = show ? "Key verbergen" : "Key anzeigen";
+};
+
+document.getElementById("btn-copy-key").onclick = () => {
+  const val = document.getElementById("enc-key").value.trim();
+  if (!val) return toast("Kein Key vorhanden");
+  navigator.clipboard?.writeText(val).then(() => toast("Key kopiert"));
+};
+
+document.getElementById("btn-init-empty").onclick = () => {
+  sources = [makeEmptySource(1)];
+  renderSourcesForm();
+  syncPlainJsonFromState();
+  setPill("Entwurf aktiv (noch nicht verschlüsselt)", "warn");
+  toast("Neue Quelle angelegt");
+};
+
+document.getElementById("btn-add-source").onclick = () => {
+  sources.push(makeEmptySource(sources.length + 1));
+  renderSourcesForm();
+  syncPlainJsonFromState();
+};
+
+document.getElementById("btn-apply-json").onclick = () => {
+  try {
+    const parsed = JSON.parse(document.getElementById("plain-json").value);
+    sources = normalizeSources(parsed);
+    renderSourcesForm();
+    toast("JSON ins Formular übernommen");
+  } catch (err) {
+    toast("Ungültiges JSON: " + err.message);
+  }
+};
+
+document.getElementById("btn-decrypt").onclick = async () => {
+  try {
+    const keyStr = document.getElementById("enc-key").value.trim();
+    const cipherText = document.getElementById("cipher-input").value.trim();
+    if (!keyStr) throw new Error("Bitte Schlüssel eingeben.");
+    if (!cipherText) throw new Error("Bitte verschlüsselten Payload einfügen.");
+    const dec = await decryptPayload(keyStr, cipherText);
+    sources = normalizeSources(dec);
+    renderSourcesForm();
+    syncPlainJsonFromState();
+    setPill(`Entschlüsselt (${sources.length} Quellen)`, "ok");
+    toast("Erfolgreich entschlüsselt");
+  } catch (err) {
+    setPill("Entschlüsselung fehlgeschlagen", "warn");
+    toast("Fehler: " + err.message);
+  }
+};
+
+document.getElementById("btn-encrypt").onclick = async () => {
+  try {
+    const keyStr = document.getElementById("enc-key").value.trim();
+    if (!keyStr) throw new Error("Bitte Schlüssel eingeben.");
+    if (activeTab === "json") {
+      sources = normalizeSources(JSON.parse(document.getElementById("plain-json").value));
+      renderSourcesForm();
+    }
+    const envelope = await encryptPayload(keyStr, sources);
+    document.getElementById("cipher-input").value = envelope;
+    setPill("Verschlüsselt (bereit zum Speichern)", "ok");
+    toast("Neu verschlüsselt");
+  } catch (err) {
+    toast("Fehler beim Verschlüsseln: " + err.message);
+  }
+};
+
+document.getElementById("btn-copy-cipher").onclick = () => {
+  const val = document.getElementById("cipher-input").value.trim();
+  if (!val) return toast("Kein Ciphertext vorhanden");
+  navigator.clipboard?.writeText(val).then(() => toast("Ciphertext kopiert"));
+};
+
+document.getElementById("btn-download-cipher").onclick = () => {
+  const val = document.getElementById("cipher-input").value.trim();
+  if (!val) return toast("Zuerst verschlüsseln");
+  const filename = document.getElementById("gist-file").value.trim() || "mail_sources.enc.json";
+  const blob = new Blob([val], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+async function fetchGist() {
+  const gistId = document.getElementById("gist-id").value.trim();
+  const fileName = document.getElementById("gist-file").value.trim() || "mail_sources.enc.json";
+  const token = document.getElementById("gh-token").value.trim();
+  if (!gistId) throw new Error("Bitte Gist-ID angeben.");
+
+  const headers = { "Accept": "application/vnd.github+json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, { headers });
+  if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+  const data = await res.json();
+  const fileObj = data.files?.[fileName] || Object.values(data.files || {})[0];
+  if (!fileObj || typeof fileObj.content !== "string") {
+    throw new Error("Keine passende Datei im Gist gefunden.");
+  }
+  return fileObj.content;
+}
+
+document.getElementById("btn-gist-load").onclick = async () => {
+  try {
+    setPill("Lade Gist...");
+    const content = await fetchGist();
+    document.getElementById("cipher-input").value = content;
+    setPill("Gist geladen", "ok");
+    toast("Aus Gist geladen");
+  } catch (err) {
+    setPill("Gist-Laden fehlgeschlagen", "warn");
+    toast("Fehler: " + err.message);
+  }
+};
+
+document.getElementById("btn-gist-save").onclick = async () => {
+  try {
+    const gistId = document.getElementById("gist-id").value.trim();
+    const fileName = document.getElementById("gist-file").value.trim() || "mail_sources.enc.json";
+    const token = document.getElementById("gh-token").value.trim();
+    if (!gistId || !token) throw new Error("Für das Schreiben ins Gist werden Gist-ID und Token benötigt.");
+
+    let cipherText = document.getElementById("cipher-input").value.trim();
+    const keyStr = document.getElementById("enc-key").value.trim();
+    if (!cipherText && keyStr) {
+      cipherText = await encryptPayload(keyStr, sources);
+      document.getElementById("cipher-input").value = cipherText;
+    }
+    if (!cipherText) throw new Error("Kein verschlüsselter Inhalt vorhanden.");
+
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      method: "PATCH",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ files: { [fileName]: { content: cipherText } } })
+    });
+    if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+    setPill("Ins Gist gespeichert", "ok");
+    toast("Erfolgreich ins Gist geschrieben");
+  } catch (err) {
+    setPill("Gist-Speichern fehlgeschlagen", "warn");
+    toast("Fehler: " + err.message);
+  }
+};
+
+sources = [makeEmptySource(1)];
+renderSourcesForm();
+syncPlainJsonFromState();
+</script>
+</body>
+</html>
